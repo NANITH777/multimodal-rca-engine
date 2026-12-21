@@ -1,0 +1,6 @@
+features,task,f1
+time-only,fault-free 300-510 s vs 510-720 s (unseen cases),1.0
+raw,fault-free 300-510 s vs 510-720 s (unseen cases),0.5534055727554179
+M,fault-free 300-510 s vs 510-720 s (unseen cases),0.8270206950409996
+L,fault-free 300-510 s vs 510-720 s (unseen cases),0.4972549019607843
+T,fault-free 300-510 s vs 510-720 s (unseen cases),0.5168269230769231

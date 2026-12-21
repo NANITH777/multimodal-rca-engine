@@ -45,7 +45,6 @@ MODELS = {
     "Logistic Regression": lambda s: make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000, random_state=s)),
 }
 
-# 1. Stratified 5-fold CV for all models, with TF-IDF refitted per fold.
 rows = []
 folds = list(StratifiedKFold(5, shuffle=True, random_state=0).split(Xm, y))
 prep = [xy(tr, te)[0] for tr, te in folds]
@@ -58,7 +57,6 @@ for name, make in MODELS.items():
     print(rows[-1], flush=True)
 pd.DataFrame(rows).to_csv(OUT / "cv_models.csv", index=False)
 
-# 2. Held-out metrics, confusion matrices and train/validation/test gaps on a 70/10/20 split.
 rows, gaps = [], []
 for s in SEEDS:
     idx = np.arange(len(y))
@@ -84,7 +82,6 @@ for s in SEEDS:
     print(s, flush=True)
     pd.DataFrame(rows).to_csv(OUT / "detector_details.csv", index=False)
 
-# 3. RCA accuracy with M+L on anomalous samples, and the residual confusion.
 anom = np.where(y == 1)[0]
 rows = []
 for task, tgt in {"Layer (11)": d["y_layer"], "Scenario (22)": d["y_scenario"], "Root cause (5)": d["y_root"], "Severity (3)": d["y_severity"]}.items():
@@ -98,7 +95,6 @@ for task, tgt in {"Layer (11)": d["y_layer"], "Scenario (22)": d["y_scenario"], 
     print(rows[-1], flush=True)
 pd.DataFrame(rows).to_csv(OUT / "rca_accuracy.csv", index=False)
 
-# 4. Measured metric-feature statistics for one layer, per injected pattern (raw series, no loader noise).
 pat = {}
 for x in ids[:]:
     pass
@@ -117,7 +113,6 @@ for name, cond in target.items():
 pd.DataFrame(rows).to_csv(OUT / "metric_examples.csv", index=False)
 print(rows, flush=True)
 
-# 5. Top-20 SHAP and one local explanation for FW_002 on the XGBoost detector.
 tr, te = train_test_split(np.arange(len(y)), test_size=.2, random_state=0, stratify=y)
 (A, B), v = xy(tr, te)
 names = list(d["metric_names"]) + list(d["log_names"]) + [f"tfidf:{w}" for w in v.get_feature_names_out()]

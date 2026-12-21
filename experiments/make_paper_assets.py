@@ -1,4 +1,4 @@
-"""Builds every figure and table of paper/main.tex from results/revision, so no number is typed by hand."""
+"""Builds the LaTeX tables and figures of the synthetic-corpus sections from results/revision into paper/."""
 
 import glob
 import json
@@ -33,7 +33,6 @@ def pm(m, s, d=4):
     return f"{m:.{d}f} $\\pm$ {s:.{d}f}"
 
 
-# Dataset facts --------------------------------------------------------------------------
 labels = [json.load(open(f, encoding="utf8")) for f in sorted(glob.glob(str(ROOT / "data/multimodal_dataset/labels/*.json")))]
 level = re.compile(r"\[(INFO|WARN|ERROR|CRITICAL)\s*\]")
 shares = {False: [], True: []}
@@ -44,7 +43,6 @@ for x in labels[::5]:
 rows = [[n] + [f"{v:.3f}" for v in np.mean(shares[k], 0)] for n, k in (("Normal", False), ("Anomalous", True))]
 table("log_levels", "lcccc", rows, "Class & INFO & WARN & ERROR & CRITICAL")
 
-# Tables ---------------------------------------------------------------------------------
 t = pd.read_csv(OUT / "binary_modalities.csv")
 names = {"M": "$M$: metric statistics", "L-counts": "$L_c$: log-level counts and ratios", "L-templates": "$L_t$: log TF-IDF",
          "L": "$L$: $L_c+L_t$, tags removed", "L-tagged": "$L$ with layer and level tags", "M+L": "$M+L$: feature concatenation",
@@ -104,7 +102,6 @@ t = pd.read_csv(OUT / "bgl_protocols.csv")
 table("bgl", "lcccc", [[r.unit, r.split, f"{int(r.n):,}", f"{r.test_rate:.3f}", f"{r.f1:.3f}"] for _, r in t.iterrows()],
       r"Unit & Split & $n$ & Test anomaly rate & $F_1$")
 
-# Clean-metric sensitivity, scenario catalogue, SHAP families ------------------------------
 n = pd.read_csv(OUT / "noise_sensitivity_runs.csv").groupby("combination").f1.agg(["mean", "std"])
 nt = pd.read_csv(OUT / "noise_sensitivity_tests.csv")
 pairs = [("$M$", "M", "Mc"), ("$M+L$", "M+L", "Mc+L"), ("$M+S$", "M+S", "Mc+S")]
@@ -129,7 +126,6 @@ fam = sh.groupby("family").mean_abs_shap.sum()
 print("SHAP shares", (fam / fam.sum()).round(3).to_dict(), sh.head(5).feature.tolist())
 print("metric stats", sorted({str(x).split("_", 1)[1] for x in load_features()["metric_names"]}), "log", list(load_features()["log_names"]))
 
-# LLaVA tables ---------------------------------------------------------------------------
 pv = pd.read_csv(ROOT / "results" / "modality_ablation_n150_per_sample.csv")
 rows = [["Original (labelled), $n=150$", "75 / 75 / 0 / 0"]]
 ck = OUT / "llava_sanitized.csv"
@@ -142,8 +138,6 @@ if ck.exists():
     print("LLaVA sanitised", len(l), "mean latency", l.latency_s.mean(), "parsed", l.parsed_ok.mean(), "conf", l.confidence.value_counts().to_dict())
 table("llava", "lc", rows, "Input to \\texttt{llava:7b} & TP / FP / TN / FN")
 
-# Figures --------------------------------------------------------------------------------
-# Ablation: dots with seed spread, control rows sharing a line with the image rows.
 fig, ax = plt.subplots(figsize=(3.5, 2.7))
 order = ["M", "V", "S", "M+V", "M+S", "L", "L+V", "L+S", "M+L", "M+L+V"]
 for i, c in enumerate(order[::-1]):
@@ -164,7 +158,6 @@ ax.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(.42, 1.
 fig.savefig(FIG / "ablation.png", dpi=300, bbox_inches="tight")
 plt.close(fig)
 
-# BGL: paired random versus chronological F1.
 t = pd.read_csv(OUT / "bgl_protocols.csv")
 fig, ax = plt.subplots(figsize=(3.5, 1.5))
 units = ["20-line window", "100-line window"]
@@ -185,7 +178,6 @@ ax.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(.45, 1.
 fig.savefig(FIG / "bgl.png", dpi=300, bbox_inches="tight")
 plt.close(fig)
 
-# Original versus sanitised dashboard for the same sample.
 sid = "sample_009464"
 orig = next(p for p in (ROOT / "data/multimodal_dataset/dashboards").glob(f"{sid}*"))
 fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.2))
@@ -197,7 +189,6 @@ fig.savefig(FIG / "dashboards.png", dpi=250, bbox_inches="tight")
 plt.close(fig)
 
 
-# Generator: what each modality is actually conditioned on.
 def box(ax, x, y, w, h, text, fill):
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.01,rounding_size=0.015", fc=fill, ec=MUTED, lw=.8))
     ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=7.5, color=INK)

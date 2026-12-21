@@ -1,0 +1,16 @@
+,0
+adservice_container-memory-cache,0.10253931598892967
+checkoutservice_istio-latency-50,0.04591965185316049
+emailservice_container-memory-rss,0.03726379131044348
+frontend_istio-latency-95,0.036434857932848355
+frontend_istio-latency-90,0.03210515519130619
+checkoutservice_istio-latency-90,0.03193776662665212
+frontend_istio-latency-99,0.031072778889789442
+recommendationservice_istio-latency-50,0.029030722352915667
+emailservice_container-memory-usage-bytes,0.028177900993526333
+recommendationservice_container-memory-usage-bytes,0.026563958697125852
+checkoutservice_istio-latency-95,0.024947430983068866
+recommendationservice_container-memory-rss,0.024430517683528417
+frontend_istio-latency-50,0.024109001305822293
+emailservice_container-memory-working-set-bytes,0.023326896924699293
+recommendationservice_istio-latency-95,0.022389240004222963

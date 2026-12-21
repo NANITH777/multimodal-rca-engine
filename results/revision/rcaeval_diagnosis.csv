@@ -1,0 +1,113 @@
+features,task,protocol,seed,accuracy,macro_f1,top3
+M,root-cause service,unseen repetition,0,0.9888888888888889,0.9888803088803089,1.0
+M,root-cause service,unseen repetition,1,1.0,1.0,1.0
+M,root-cause service,unseen repetition,2,1.0,1.0,1.0
+M,root-cause service,unseen repetition,3,1.0,1.0,1.0
+M,root-cause service,unseen repetition,4,1.0,1.0,1.0
+M,fault type,unseen repetition,0,0.36666666666666664,0.3618266098432265,0.8777777777777778
+M,fault type,unseen repetition,1,0.4111111111111111,0.4131300969454473,0.8444444444444444
+M,fault type,unseen repetition,2,0.37777777777777777,0.3740672490355374,0.8444444444444444
+M,fault type,unseen repetition,3,0.36666666666666664,0.3707328856754144,0.8555555555555555
+M,fault type,unseen repetition,4,0.34444444444444444,0.3370223008154043,0.8111111111111111
+M,root-cause service,unseen fault type,0,0.9777777777777777,0.9777606177606177,1.0
+M,root-cause service,unseen fault type,1,0.9777777777777777,0.9774244833068362,1.0
+M,root-cause service,unseen fault type,2,0.9333333333333333,0.93312693498452,0.9888888888888889
+M,root-cause service,unseen fault type,3,0.9555555555555556,0.9554179566563468,1.0
+M,root-cause service,unseen fault type,4,0.9777777777777777,0.9777606177606177,1.0
+L,root-cause service,unseen repetition,0,0.28888888888888886,0.2944986901643248,0.6888888888888889
+L,root-cause service,unseen repetition,1,0.26666666666666666,0.2732269940968633,0.6555555555555556
+L,root-cause service,unseen repetition,2,0.23333333333333334,0.23237014103887166,0.6444444444444445
+L,root-cause service,unseen repetition,3,0.24444444444444444,0.24264264264264263,0.6444444444444445
+L,root-cause service,unseen repetition,4,0.24444444444444444,0.2370870870870871,0.6111111111111112
+L,fault type,unseen repetition,0,0.3,0.304302190641374,0.6666666666666666
+L,fault type,unseen repetition,1,0.3333333333333333,0.3317592369316507,0.6444444444444445
+L,fault type,unseen repetition,2,0.28888888888888886,0.2817411083540116,0.6111111111111112
+L,fault type,unseen repetition,3,0.24444444444444444,0.24920927293476314,0.5888888888888889
+L,fault type,unseen repetition,4,0.28888888888888886,0.2894817367477622,0.6555555555555556
+L,root-cause service,unseen fault type,0,0.2222222222222222,0.22924441962554484,0.6666666666666666
+L,root-cause service,unseen fault type,1,0.25555555555555554,0.258890977443609,0.6555555555555556
+L,root-cause service,unseen fault type,2,0.26666666666666666,0.26941893225134766,0.7
+L,root-cause service,unseen fault type,3,0.3,0.2913947723814897,0.6666666666666666
+L,root-cause service,unseen fault type,4,0.3111111111111111,0.31011204481792715,0.7666666666666667
+T,root-cause service,unseen repetition,0,0.9444444444444444,0.9446673652865603,1.0
+T,root-cause service,unseen repetition,1,0.9333333333333333,0.9331494649141707,1.0
+T,root-cause service,unseen repetition,2,0.9222222222222223,0.9219939396409984,1.0
+T,root-cause service,unseen repetition,3,0.9222222222222223,0.922015823873409,1.0
+T,root-cause service,unseen repetition,4,0.9444444444444444,0.9443943191311611,1.0
+T,fault type,unseen repetition,0,0.5111111111111111,0.508677515607874,0.8666666666666667
+T,fault type,unseen repetition,1,0.45555555555555555,0.4569167461200276,0.8444444444444444
+T,fault type,unseen repetition,2,0.5444444444444444,0.5387269056901982,0.8555555555555555
+T,fault type,unseen repetition,3,0.5333333333333333,0.5307030960326288,0.8666666666666667
+T,fault type,unseen repetition,4,0.4888888888888889,0.4774214849645884,0.8444444444444444
+T,root-cause service,unseen fault type,0,0.8,0.8006574455354942,0.9666666666666667
+T,root-cause service,unseen fault type,1,0.8,0.8003736410857154,0.9777777777777777
+T,root-cause service,unseen fault type,2,0.7888888888888889,0.7887250176723861,0.9666666666666667
+T,root-cause service,unseen fault type,3,0.8222222222222222,0.821402416241126,0.9666666666666667
+T,root-cause service,unseen fault type,4,0.8,0.8003108003108002,0.9666666666666667
+M+L,root-cause service,unseen repetition,0,1.0,1.0,1.0
+M+L,root-cause service,unseen repetition,1,0.9777777777777777,0.9777089783281735,1.0
+M+L,root-cause service,unseen repetition,2,1.0,1.0,1.0
+M+L,root-cause service,unseen repetition,3,1.0,1.0,1.0
+M+L,root-cause service,unseen repetition,4,1.0,1.0,1.0
+M+L,fault type,unseen repetition,0,0.35555555555555557,0.3674310651467234,0.7444444444444445
+M+L,fault type,unseen repetition,1,0.34444444444444444,0.3453030179196508,0.7666666666666667
+M+L,fault type,unseen repetition,2,0.2777777777777778,0.2816743539491037,0.7444444444444445
+M+L,fault type,unseen repetition,3,0.3,0.30580572329042854,0.7333333333333333
+M+L,fault type,unseen repetition,4,0.36666666666666664,0.37267973856209147,0.7888888888888889
+M+L,root-cause service,unseen fault type,0,0.9777777777777777,0.9777606177606177,1.0
+M+L,root-cause service,unseen fault type,1,0.9777777777777777,0.9777606177606177,1.0
+M+L,root-cause service,unseen fault type,2,0.9222222222222223,0.922015823873409,1.0
+M+L,root-cause service,unseen fault type,3,0.9444444444444444,0.9443226508241989,1.0
+M+L,root-cause service,unseen fault type,4,0.9444444444444444,0.9442027642027643,1.0
+M+T,root-cause service,unseen repetition,0,1.0,1.0,1.0
+M+T,root-cause service,unseen repetition,1,1.0,1.0,1.0
+M+T,root-cause service,unseen repetition,2,1.0,1.0,1.0
+M+T,root-cause service,unseen repetition,3,1.0,1.0,1.0
+M+T,root-cause service,unseen repetition,4,1.0,1.0,1.0
+M+T,fault type,unseen repetition,0,0.4,0.40505241224327243,0.8333333333333334
+M+T,fault type,unseen repetition,1,0.4111111111111111,0.4146978295499801,0.8222222222222222
+M+T,fault type,unseen repetition,2,0.36666666666666664,0.37634551750931067,0.8444444444444444
+M+T,fault type,unseen repetition,3,0.5,0.5114216243526588,0.8666666666666667
+M+T,fault type,unseen repetition,4,0.4222222222222222,0.42192529692529696,0.8777777777777778
+M+T,root-cause service,unseen fault type,0,0.9777777777777777,0.9777606177606177,1.0
+M+T,root-cause service,unseen fault type,1,0.9888888888888889,0.9888803088803089,1.0
+M+T,root-cause service,unseen fault type,2,1.0,1.0,1.0
+M+T,root-cause service,unseen fault type,3,0.9888888888888889,0.9888803088803089,1.0
+M+T,root-cause service,unseen fault type,4,0.9666666666666667,0.9669254216622638,1.0
+L+T,root-cause service,unseen repetition,0,0.8111111111111111,0.8095036989154636,0.9888888888888889
+L+T,root-cause service,unseen repetition,1,0.7222222222222222,0.7219507969507969,0.9888888888888889
+L+T,root-cause service,unseen repetition,2,0.7777777777777778,0.7779194592816884,0.9777777777777777
+L+T,root-cause service,unseen repetition,3,0.7444444444444445,0.7440702828973992,0.9888888888888889
+L+T,root-cause service,unseen repetition,4,0.7333333333333333,0.7298246704054325,1.0
+L+T,fault type,unseen repetition,0,0.3,0.29860879860879863,0.6555555555555556
+L+T,fault type,unseen repetition,1,0.36666666666666664,0.352392728679914,0.7666666666666667
+L+T,fault type,unseen repetition,2,0.36666666666666664,0.37236450369408564,0.7333333333333333
+L+T,fault type,unseen repetition,3,0.35555555555555557,0.35963013594592536,0.6444444444444445
+L+T,fault type,unseen repetition,4,0.36666666666666664,0.3629456296122962,0.6222222222222222
+L+T,root-cause service,unseen fault type,0,0.7,0.6992997473315115,0.9888888888888889
+L+T,root-cause service,unseen fault type,1,0.6888888888888889,0.6843473193473193,0.9777777777777777
+L+T,root-cause service,unseen fault type,2,0.7111111111111111,0.7117690152984271,0.9777777777777777
+L+T,root-cause service,unseen fault type,3,0.7111111111111111,0.7160327944136039,0.9777777777777777
+L+T,root-cause service,unseen fault type,4,0.6777777777777778,0.6791703109190376,0.9777777777777777
+M+L+T,root-cause service,unseen repetition,0,1.0,1.0,1.0
+M+L+T,root-cause service,unseen repetition,1,1.0,1.0,1.0
+M+L+T,root-cause service,unseen repetition,2,1.0,1.0,1.0
+M+L+T,root-cause service,unseen repetition,3,1.0,1.0,1.0
+M+L+T,root-cause service,unseen repetition,4,1.0,1.0,1.0
+M+L+T,fault type,unseen repetition,0,0.4222222222222222,0.41517520008981107,0.8333333333333334
+M+L+T,fault type,unseen repetition,1,0.3333333333333333,0.3408242844783445,0.7
+M+L+T,fault type,unseen repetition,2,0.36666666666666664,0.363321778264307,0.7555555555555555
+M+L+T,fault type,unseen repetition,3,0.3888888888888889,0.38497153700189757,0.8
+M+L+T,fault type,unseen repetition,4,0.4777777777777778,0.48359674329501917,0.7888888888888889
+M+L+T,root-cause service,unseen fault type,0,0.9666666666666667,0.9665892872084824,1.0
+M+L+T,root-cause service,unseen fault type,1,0.9444444444444444,0.9453508971156032,1.0
+M+L+T,root-cause service,unseen fault type,2,0.9888888888888889,0.9888803088803089,1.0
+M+L+T,root-cause service,unseen fault type,3,0.9666666666666667,0.9669254216622638,1.0
+M+L+T,root-cause service,unseen fault type,4,0.9777777777777777,0.9777606177606177,1.0
+metric-column presence only,root-cause service,unseen repetition,0,0.6444444444444445,0.6537033367678529,0.9
+metric-column presence only,root-cause service,unseen repetition,1,0.6444444444444445,0.64940915269106,0.8666666666666667
+metric-column presence only,root-cause service,unseen repetition,2,0.6333333333333333,0.639000083032341,0.9111111111111111
+metric-column presence only,root-cause service,unseen repetition,3,0.6333333333333333,0.6434654049444715,0.9111111111111111
+metric-column presence only,root-cause service,unseen repetition,4,0.6333333333333333,0.639000083032341,0.8888888888888888
+"largest deviation (M), unsupervised",root-cause service,no training,0,0.45555555555555555,0.4291248899944552,
+"largest deviation (M+L+T), unsupervised",root-cause service,no training,0,0.32222222222222224,0.22697478991596637,

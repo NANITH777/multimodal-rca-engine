@@ -1,8 +1,4 @@
-"""Control for the visual gain: replace the dashboard CNN by a 1-D CNN on the same normalised series.
-
-If the fusion gain survives without any image, it comes from model diversity over the metric
-signal, not from a visual modality. Also records how the RCA labels depend on one another.
-"""
+"""Control for the visual gain: replace the dashboard CNN by a 1-D CNN on the same normalised series."""
 
 import warnings
 

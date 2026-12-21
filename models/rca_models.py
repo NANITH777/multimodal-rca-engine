@@ -1,7 +1,4 @@
-"""
-Anomaly Detection & RCA Classification Models.
-Implements multiple ML models for the Multimodal RCA pipeline.
-"""
+"""Anomaly detector, fault classifiers and remediation lookup."""
 
 import numpy as np
 import pandas as pd
@@ -35,10 +32,7 @@ except ImportError:
 
 
 class AnomalyDetector:
-    """
-    Binary classifier: Normal (0) vs Anomaly (1).
-    Combines metric features + log features + TF-IDF for detection.
-    """
+    """Binary classifier: Normal (0) vs Anomaly (1). Combines metric features + log features + TF-IDF for detection."""
 
     def __init__(self, model_type="random_forest"):
         self.model_type = model_type
@@ -89,14 +83,7 @@ class AnomalyDetector:
         return X
 
     def train(self, train_split, val_split=None, use_tfidf=True):
-        """
-        Train the anomaly detection model.
-
-        Args:
-            train_split: Training data dict
-            val_split: Validation data dict (for evaluation)
-            use_tfidf: Include TF-IDF features
-        """
+        """Train the anomaly detection model."""
         print(f"\n{'='*60}")
         print(f"  Training Anomaly Detector ({self.model_type})")
         print(f"{'='*60}")
@@ -104,7 +91,6 @@ class AnomalyDetector:
         X_train = self._combine_features(train_split, use_tfidf)
         y_train = train_split["y_anomaly"]
 
-        # Scale dense features
         if issparse(X_train):
             X_train_dense = X_train.toarray()
         else:
@@ -118,7 +104,6 @@ class AnomalyDetector:
         train_time = time.time() - start
         print(f"  Training time: {train_time:.1f}s")
 
-        # Evaluate on validation
         if val_split:
             self.evaluate(val_split, "Validation", use_tfidf)
 
@@ -193,10 +178,7 @@ class AnomalyDetector:
 
 
 class RCAClassifier:
-    """
-    Multi-class classifier for Root Cause Analysis.
-    Predicts: root_cause_category, severity, layer, and scenario.
-    """
+    """Multi-class classifier for Root Cause Analysis. Predicts: root_cause_category, severity, layer, and scenario."""
 
     def __init__(self, model_type="random_forest"):
         self.model_type = model_type
@@ -236,20 +218,12 @@ class RCAClassifier:
         return np.hstack([X_metric, X_log])
 
     def train(self, train_split, val_split=None, targets=None):
-        """
-        Train multi-class classifiers for RCA.
-
-        Args:
-            train_split: Training data
-            val_split: Validation data
-            targets: List of target names to train (default: all)
-        """
+        """Train multi-class classifiers for RCA."""
         if targets is None:
             targets = list(self.targets.keys())
 
         X_train = self._combine_features(train_split)
 
-        # Filter to anomaly-only samples for RCA tasks
         anomaly_mask = train_split["y_anomaly"] == 1
         X_train_anom = X_train[anomaly_mask]
 
@@ -280,7 +254,6 @@ class RCAClassifier:
             self.models[target] = model
             print(f"     Trained in {elapsed:.1f}s")
 
-            # Evaluate on validation
             if val_split:
                 self.evaluate(val_split, target, f"Val-{target}")
 
@@ -297,7 +270,6 @@ class RCAClassifier:
         if y_key not in split or target not in self.models:
             return None
 
-        # Filter to anomaly samples
         anomaly_mask = split["y_anomaly"] == 1
         X = self._combine_features(split)[anomaly_mask]
         y_true = split[y_key][anomaly_mask]
@@ -337,10 +309,7 @@ class RCAClassifier:
 
 
 class RemediationEngine:
-    """
-    Recommends remediation actions based on predicted anomaly type.
-    Uses the scenario definitions from anomaly_scenarios.yaml.
-    """
+    """Recommends remediation actions based on predicted anomaly type. Uses the scenario definitions from anomaly_scenarios.yaml."""
 
     def __init__(self, scenarios_path=None):
         import yaml
@@ -350,7 +319,6 @@ class RemediationEngine:
         with open(scenarios_path, "r", encoding="utf-8") as f:
             config = yaml.safe_load(f)
 
-        # Build lookup: scenario_id -> remediation actions
         self.remediation_map = {}
         self.scenario_info = {}
         for layer_key, layer_config in config.get("layers", {}).items():
@@ -373,17 +341,7 @@ class RemediationEngine:
         }
 
     def predict_remediation(self, rca_classifier, split, label_encoder):
-        """
-        Predict remediation actions for the entire split.
-
-        Args:
-            rca_classifier: Trained RCAClassifier
-            split: Data split
-            label_encoder: LabelEncoder for scenario IDs
-
-        Returns:
-            List of remediation dicts
-        """
+        """Predict remediation actions for the entire split."""
         if "scenario" not in rca_classifier.models:
             return []
 

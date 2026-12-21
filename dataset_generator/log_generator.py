@@ -1,17 +1,9 @@
-"""
-Log Generator Module for the Multimodal RCA Engine.
-Generates realistic synthetic log entries for all 11 infrastructure layers.
-Each log session is temporally aligned with generated metrics.
-"""
+"""Generates log sessions aligned with the metric series of a sample."""
 
 import random
 import string
 from datetime import datetime, timedelta
 
-
-# ============================================
-# Log Templates per Layer (realistic patterns)
-# ============================================
 
 LOG_TEMPLATES = {
     "cdn": {
@@ -337,9 +329,6 @@ LOG_TEMPLATES = {
     },
 }
 
-# ============================================
-# Variable Generators for Template Filling
-# ============================================
 
 def _rand_ip():
     return f"{random.randint(10,192)}.{random.randint(0,255)}.{random.randint(0,255)}.{random.randint(1,254)}"
@@ -391,7 +380,6 @@ TEMPLATE_VARIABLES = {
     "window": lambda: str(random.choice([10, 30, 60, 300])),
     "bandwidth": lambda: str(random.randint(100, 2000)),
     "duration": lambda: str(random.randint(1, 3600)),
-    # Firewall
     "rule_id": lambda: f"RULE-{random.randint(1000,9999)}",
     "proto": lambda: random.choice(["TCP", "UDP", "ICMP"]),
     "src_ip": _rand_ip,
@@ -412,7 +400,6 @@ TEMPLATE_VARIABLES = {
     "iface": lambda: f"eth{random.randint(0,3)}",
     "flags": lambda: random.choice(["SYN", "FIN,ACK", "RST", "SYN,FIN", "URG,PSH"]),
     "bytes": lambda: str(random.randint(100, 50000)),
-    # Proxy
     "proxy_id": lambda: f"proxy-{random.randint(1,10)}",
     "method": lambda: random.choice(["GET", "POST", "PUT", "DELETE", "PATCH"]),
     "url": lambda: f"/{random.choice(['api','service','app'])}/v{random.randint(1,3)}/{random.choice(['users','orders','products','health'])}",
@@ -437,7 +424,6 @@ TEMPLATE_VARIABLES = {
     "service": lambda: random.choice(["auth-svc", "payment-api", "order-mgr", "user-svc", "inventory-svc"]),
     "memory_used": lambda: str(random.randint(500, 8000)),
     "memory_total": lambda: str(random.choice([4096, 8192, 16384])),
-    # K8s
     "ingress": lambda: f"ingress-{random.choice(['main','api','admin','public'])}",
     "host": lambda: f"{random.choice(['api','www','admin','app'])}.{random.choice(['example','myservice'])}.com",
     "endpoint_count": lambda: str(random.randint(2, 50)),
@@ -452,7 +438,6 @@ TEMPLATE_VARIABLES = {
     "host_a": lambda: "api.example.com",
     "host_b": lambda: "legacy-api.example.com",
     "memory_limit": lambda: str(random.choice([256, 512, 1024, 2048])),
-    # K8s Deployments
     "pod": _rand_pod,
     "deployment": _rand_deployment,
     "container": lambda: random.choice(["app", "sidecar", "init", "monitor"]),
@@ -472,7 +457,6 @@ TEMPLATE_VARIABLES = {
     "image": lambda: f"registry.io/{random.choice(['app','api','worker'])}:{random.choice(['v1.2','v2.0','latest'])}",
     "pod_count": lambda: str(random.randint(3, 20)),
     "pvc": lambda: f"data-{random.choice(['postgres','redis','mongodb'])}-pvc-0",
-    # Application
     "endpoint": lambda: f"/api/v{random.randint(1,3)}/{random.choice(['users','orders','products','search','auth'])}",
     "user_id": lambda: f"usr_{_rand_hex(8)}",
     "max_pool_app": lambda: str(random.choice([20, 50, 100])),
@@ -497,7 +481,6 @@ TEMPLATE_VARIABLES = {
     "db_port": lambda: str(random.choice([3306, 5432, 27017])),
     "heap_pct": lambda: f"{random.randint(90,99)}",
     "component": lambda: random.choice(["UserService", "CacheManager", "SessionPool", "QueryEngine"]),
-    # Database
     "query_type": lambda: random.choice(["SELECT", "INSERT", "UPDATE", "DELETE", "JOIN"]),
     "table": lambda: random.choice(["users", "orders", "products", "sessions", "transactions", "logs"]),
     "rows": lambda: str(random.randint(1, 100000)),
@@ -521,7 +504,6 @@ TEMPLATE_VARIABLES = {
     "max_connections": lambda: str(random.choice([100, 200, 500, 1000])),
     "repl_error_count": lambda: str(random.randint(1, 50)),
     "affected_rows": lambda: str(random.randint(1, 10000)),
-    # Storage
     "disk": lambda: f"sd{random.choice('abcdefgh')}",
     "read_iops": lambda: str(random.randint(100, 10000)),
     "write_iops": lambda: str(random.randint(50, 8000)),
@@ -546,7 +528,6 @@ TEMPLATE_VARIABLES = {
     "ctrl": lambda: f"ctrl-{random.randint(0,3)}",
     "failed_count": lambda: str(random.randint(1, 4)),
     "total_count": lambda: str(random.randint(4, 24)),
-    # Network
     "speed": lambda: random.choice(["1", "10", "25", "40", "100"]),
     "duplex": lambda: random.choice(["full", "half"]),
     "mac": lambda: ':'.join([_rand_hex(2) for _ in range(6)]),
@@ -579,7 +560,6 @@ TEMPLATE_VARIABLES = {
     "flap_count": lambda: str(random.randint(5, 100)),
     "router": lambda: f"router-{random.choice(['core','border'])}-{random.randint(1,4)}",
     "backup": lambda: f"router-backup-{random.randint(1,2)}",
-    # Linux VM
     "hostname": _rand_host,
     "sys": lambda: f"{random.randint(1,30)}",
     "idle_pct": lambda: f"{random.randint(5,80)}",
@@ -610,7 +590,6 @@ TEMPLATE_VARIABLES = {
     "panic_msg": lambda: random.choice(["VFS: unable to mount root fs", "kernel BUG at mm/page_alloc.c",
                                         "unable to handle kernel paging request"]),
     "cached": lambda: str(random.randint(100, 8000)),
-    # Linux Host
     "cpu_temp": lambda: str(random.randint(40, 105)),
     "fan_rpm": lambda: str(random.randint(800, 6000)),
     "ambient_temp": lambda: str(random.randint(18, 45)),
@@ -640,10 +619,7 @@ TEMPLATE_VARIABLES = {
 
 
 class LogGenerator:
-    """
-    Generates realistic synthetic log entries for cloud infrastructure monitoring.
-    Each log session is a sequence of log lines with timestamps, levels, and structured content.
-    """
+    """Generates realistic synthetic log entries for cloud infrastructure monitoring. Each log session is a sequence of log lines with timestamps, levels, and structured content."""
 
     def __init__(self, seed=None):
         self.rng = random.Random(seed)
@@ -652,7 +628,6 @@ class LogGenerator:
     def _fill_template(self, template):
         """Fill a log template with random realistic values."""
         result = template
-        # Find all placeholders
         import re
         placeholders = re.findall(r'\{(\w+)\}', template)
         for ph in placeholders:
@@ -663,26 +638,18 @@ class LogGenerator:
         return result
 
     def _get_level_distribution(self, is_anomaly, severity=None):
-        """Get log level distribution based on anomaly status.
-        
-        Distributions now OVERLAP significantly to create realistic classification
-        difficulty. Normal systems DO produce errors, and anomalous systems still
-        produce plenty of INFO logs.
-        """
-        # Add per-sample random variation (realistic: each system behaves differently)
+        """Get log level distribution based on anomaly status. Distributions now OVERLAP significantly to create realistic classification difficulty. Normal systems DO produce errors, and anomalous systems still produce plenty of INFO logs."""
         noise = lambda: self.rng.uniform(-0.06, 0.06)
 
         if not is_anomaly:
-            # Normal systems still have errors! (noisy baseline)
             base = {"INFO": 0.58, "WARN": 0.22, "ERROR": 0.15, "CRITICAL": 0.05}
         elif severity == "critical":
             base = {"INFO": 0.38, "WARN": 0.24, "ERROR": 0.25, "CRITICAL": 0.13}
         elif severity == "high":
             base = {"INFO": 0.42, "WARN": 0.26, "ERROR": 0.22, "CRITICAL": 0.10}
-        else:  # medium / low
+        else:
             base = {"INFO": 0.48, "WARN": 0.25, "ERROR": 0.19, "CRITICAL": 0.08}
 
-        # Apply per-sample noise to simulate real-world variability
         noisy = {k: max(0.01, v + noise()) for k, v in base.items()}
         total = sum(noisy.values())
         return {k: v / total for k, v in noisy.items()}
@@ -693,11 +660,10 @@ class LogGenerator:
         weights = list(distribution.values())
 
         if is_anomaly and anomaly_start_idx is not None and index >= anomaly_start_idx:
-            # Increase error weight progressively after anomaly
             progress = min(1.0, (index - anomaly_start_idx) / max(1, total - anomaly_start_idx))
-            weights[2] *= (1 + 2.0 * progress)  # ERROR
-            weights[3] *= (1 + 3.0 * progress)  # CRITICAL
-            weights[0] *= max(0.2, 1 - progress)  # INFO
+            weights[2] *= (1 + 2.0 * progress)
+            weights[3] *= (1 + 3.0 * progress)
+            weights[0] *= max(0.2, 1 - progress)
             total_w = sum(weights)
             weights = [w / total_w for w in weights]
 
@@ -705,20 +671,7 @@ class LogGenerator:
 
     def generate_log_session(self, layer_key, num_lines=30, is_anomaly=False,
                              severity=None, anomaly_start_idx=None, base_time=None):
-        """
-        Generate a synthetic log session for a given infrastructure layer.
-
-        Args:
-            layer_key: Layer identifier (e.g., 'cdn', 'firewall', 'database')
-            num_lines: Number of log lines to generate
-            is_anomaly: Whether this is an anomalous session
-            severity: Severity level for anomaly distribution
-            anomaly_start_idx: Index where anomaly starts (for temporal alignment)
-            base_time: Starting timestamp
-
-        Returns:
-            str: Complete log session as text
-        """
+        """Generate a synthetic log session for a given infrastructure layer."""
         if base_time is None:
             base_time = datetime(2026, 3, 1) + timedelta(
                 days=self.rng.randint(1, 30),
@@ -728,9 +681,7 @@ class LogGenerator:
         templates = LOG_TEMPLATES.get(layer_key, LOG_TEMPLATES["application"])
         level_dist = self._get_level_distribution(is_anomaly, severity)
 
-        # Scale anomaly_start to log lines
         if anomaly_start_idx is not None:
-            # Anomaly start is in metric indices (0-59), scale to log lines
             log_anomaly_start = int(anomaly_start_idx * num_lines / 60)
         else:
             log_anomaly_start = None
@@ -740,7 +691,6 @@ class LogGenerator:
             timestamp = base_time + timedelta(seconds=i * self.rng.randint(1, 120))
             level = self._pick_level(level_dist, i, num_lines, is_anomaly, log_anomaly_start)
 
-            # Pick a random template for this level
             level_templates = templates.get(level, templates.get("INFO", ["Unknown event"]))
             template = self.rng.choice(level_templates)
             content = self._fill_template(template)
@@ -753,19 +703,7 @@ class LogGenerator:
 
     def generate_session_for_scenario(self, layer_key, scenario_config=None,
                                       num_lines=None, anomaly_start_idx=None, base_time=None):
-        """
-        Generate a log session aligned with a metric scenario.
-
-        Args:
-            layer_key: Layer key from anomaly_scenarios.yaml
-            scenario_config: Scenario dict (None for normal)
-            num_lines: Number of lines (random 20-60 if None)
-            anomaly_start_idx: From metric generation
-            base_time: Starting timestamp
-
-        Returns:
-            str: Log session text
-        """
+        """Generate a log session aligned with a metric scenario."""
         if num_lines is None:
             num_lines = self.rng.randint(20, 60)
 

@@ -45,9 +45,9 @@ def features(tr, te, modality, texts=clean):
     parts_tr, parts_te = [], []
     if "M" in modality:
         parts_tr.append(Xm[tr]); parts_te.append(Xm[te])
-    if "C" in modality:  # level counts and ratios
+    if "C" in modality:
         parts_tr.append(Xl[tr]); parts_te.append(Xl[te])
-    if "T" in modality:  # template TF-IDF
+    if "T" in modality:
         v = make_tfidf().fit([texts[i] for i in tr])
         parts_tr.append(v.transform([texts[i] for i in tr]).toarray())
         parts_te.append(v.transform([texts[i] for i in te]).toarray())
@@ -64,7 +64,6 @@ def repeated(target, modality, make=rf, mask=None, texts=clean, average="binary"
     return np.mean(scores), np.std(scores)
 
 
-# 1. Leakage audit and RCA tasks ------------------------------------------------------
 anom = y == 1
 tasks = {"Layer (11)": d["y_layer"], "Scenario (22)": d["y_scenario"],
          "Root cause (5)": d["y_root"], "Severity (3)": d["y_severity"]}
@@ -77,7 +76,6 @@ for name, tgt in tasks.items():
         print(rows[-1], flush=True)
 pd.DataFrame(rows).to_csv(OUT / "rca_tasks.csv", index=False)
 
-# 2. Binary detection by modality and a one-feature baseline ----------------------------
 rows = []
 for label, mod, txt in [("M", "M", clean), ("L-counts", "C", clean), ("L-templates", "T", clean),
                         ("L", "CT", clean), ("L-tagged", "CT", raw), ("M+L", "MCT", clean)]:
@@ -93,7 +91,6 @@ for s_ in SEEDS:
 rows.append({"features": "one threshold on log_severity_score", "f1": np.mean(fs), "std": np.std(fs)})
 pd.DataFrame(rows).to_csv(OUT / "binary_modalities.csv", index=False)
 
-# 3. Seven-model suite ------------------------------------------------------------------
 rows = []
 for name, make in MODELS.items():
     m, s = repeated(y, "MCT", make=make)
@@ -101,7 +98,6 @@ for name, make in MODELS.items():
     print(rows[-1], flush=True)
 pd.DataFrame(rows).to_csv(OUT / "model_suite.csv", index=False)
 
-# 4. Generalisation to unseen fault scenarios and unseen layers -------------------------
 rng = np.random.default_rng(0)
 layer, scen = d["y_layer"], d["y_scenario"]
 none_code = list(pd.Series(scen[~anom]).unique())
@@ -111,7 +107,6 @@ for mod in ["M", "CT", "MCT"]:
     for sc in np.unique(scen[anom]):
         te_a = np.where(scen == sc)[0]
         lay = layer[te_a[0]]
-        # Normal test samples come from the same layer as the held-out fault.
         normals = np.where(~anom & (layer == lay))[0]
         te_n = rng.choice(normals, min(len(te_a), len(normals)), replace=False)
         te = np.r_[te_a, te_n]
@@ -133,7 +128,6 @@ for mod in ["M", "CT", "MCT"]:
     print(rows[-1], flush=True)
 pd.DataFrame(rows).to_csv(OUT / "unseen_generalisation.csv", index=False)
 
-# 5. SHAP attribution per feature family ------------------------------------------------
 import shap  # noqa: E402
 
 tr, te = train_test_split(np.arange(len(y)), test_size=0.2, random_state=0, stratify=y)

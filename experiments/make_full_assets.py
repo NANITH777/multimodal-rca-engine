@@ -1,4 +1,4 @@
-"""Tables and figures for the detector, explanation and vision sections of paper/main.tex."""
+"""Builds the LaTeX tables and figures of the detector, explanation and vision sections into paper/."""
 
 import json
 import re
@@ -33,7 +33,6 @@ def table(name, spec, rows, header):
 
 esc = lambda s: str(s).replace("_", r"\_").replace("%", r"\%").replace("&", r"\&").replace("#", r"\#")
 
-# Detector tables ------------------------------------------------------------------------
 t = pd.read_csv(OUT / "cv_models.csv").sort_values("f1", ascending=False)
 table("cv", "lcc", [[r.model, f"{r.f1:.4f} $\\pm$ {r['std']:.4f}", f"{r.auc:.4f}"] for _, r in t.iterrows()], r"Model & $F_1$ & AUC")
 
@@ -62,7 +61,6 @@ t = pd.read_csv(OUT / "shap_local_fw002.csv")
 table("shap_local", "lcc", [[f"\\texttt{{{esc(r.feature)}}}", f"{r.value:.3f}", f"{r.shap:+.3f}"] for _, r in t.iterrows()], r"Feature & Value & SHAP (log-odds)")
 print("shap local", t["sample"].iloc[0], t.base.iloc[0])
 
-# Real log templates, shortened to the first template per level.
 rows = []
 for layer, name in (("cdn", "CDN"), ("linux_vm", "Linux VM")):
     for lvl in ("INFO", "WARN", "ERROR", "CRITICAL"):
@@ -73,7 +71,6 @@ for layer, name in (("cdn", "CDN"), ("linux_vm", "Linux VM")):
     "\\begin{tabularx}{\\columnwidth}{@{}llX@{}}\n\\toprule\nLayer & Level & Template \\\\\n\\midrule\n"
     + "\n".join(" & ".join(r) + r" \\" for r in rows) + "\n\\bottomrule\n\\end{tabularx}\n", encoding="utf8")
 
-# Vision tables --------------------------------------------------------------------------
 v = pd.read_csv(ROOT / "results" / "vlm_benchmark_results.csv")
 print(v.groupby("backend")[["correct", "latency_seconds", "visual_confidence"]].mean(), v.groupby("backend").size())
 rows = []
@@ -88,7 +85,6 @@ c = pd.read_csv(ROOT / "results" / "modality_ablation_n150_bootstrap_ci.csv").se
 table("n150", "lcccc", [[f"${k}$", f"{a.loc[k, 'precision']:.3f}", f"{a.loc[k, 'recall']:.3f}", f"{a.loc[k, 'f1']:.3f}", f"[{c.loc[k, 'ci_low']:.3f}, {c.loc[k, 'ci_high']:.3f}]"] for k in a.index],
       r"Combination & Precision & Recall & $F_1$ & 95\% CI")
 
-# Language-model benchmark ---------------------------------------------------------------
 l = pd.read_csv(OUT / "llm_benchmark.csv")
 rows = []
 for m, x in l.groupby("model"):
@@ -97,7 +93,6 @@ for m, x in l.groupby("model"):
     print(x.category.value_counts().to_dict())
 table("llm", "lccccccc", rows, r"Engine & $n$ & Latency (s) & Direct parse & Any parse & Category & Coverage & Risky")
 
-# Figures --------------------------------------------------------------------------------
 sh = pd.read_csv(OUT / "shap_importance.csv").head(20)[::-1]
 fam = {"levels": BLUE, "metrics": ORANGE, "templates": "#1baf7a"}
 fig, ax = plt.subplots(figsize=(3.5, 3.6))

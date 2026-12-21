@@ -1,21 +1,10 @@
-"""
-Generate Multimodal RCA Dataset — Entry Point Script.
+"""Generates the synthetic multimodal RCA dataset.
 
 Usage:
-    # Small test (verify everything works)
-    python generate.py --test
-
-    # Medium dataset (1000 samples for quick experiments)
-    python generate.py --size medium
-
-    # Full dataset (100K samples for training)
-    python generate.py --size full
-
-    # Custom size
-    python generate.py --total 50000 --anomaly-ratio 0.5
-
-    # With full-panel dashboards (larger images, slower)
-    python generate.py --size full --dashboard full
+    python -m dataset_generator.generate --test
+    python -m dataset_generator.generate --size medium
+    python -m dataset_generator.generate --total 10000 --anomaly-ratio 0.5
+    python -m dataset_generator.generate --size full --dashboard full
 """
 
 import argparse
@@ -23,7 +12,6 @@ import sys
 import time
 from pathlib import Path
 
-# Add parent directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from dataset_generator.dataset_builder import DatasetBuilder
@@ -75,7 +63,6 @@ Preset sizes:
 
     args = parser.parse_args()
 
-    # Determine parameters
     if args.test:
         preset = PRESETS["test"]
     elif args.size:
@@ -87,13 +74,11 @@ Preset sizes:
         print("  No size specified. Use --size or --total. Defaulting to 'small'.")
         preset = PRESETS["small"]
 
-    # Override from args
     if args.total:
         preset["total"] = args.total
     if args.anomaly_ratio != 0.50:
         preset["anomaly_ratio"] = args.anomaly_ratio
 
-    # Build
     output_dir = args.output if args.output else None
     builder = DatasetBuilder(
         output_dir=output_dir,

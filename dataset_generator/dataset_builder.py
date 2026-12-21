@@ -1,7 +1,4 @@
-"""
-Dataset Builder — Main Orchestrator for the Multimodal RCA Engine.
-Assembles logs, metrics, dashboards, and labels into a unified multimodal training dataset.
-"""
+"""Builds the dataset: generates metrics, logs, dashboards and labels for each sample."""
 
 import json
 import csv
@@ -19,48 +16,30 @@ from .dashboard_generator import DashboardGenerator
 
 
 class DatasetBuilder:
-    """
-    Orchestrates the generation of a massive multimodal RCA training dataset.
-    
-    Each sample contains:
-      - logs/*.txt       → Synthetic log session (text)
-      - metrics/*.csv    → Time-series metrics (tabular)
-      - dashboards/*.png → Grafana-style dashboard (image)
-      - labels/*.json    → RCA labels (structured)
-    """
+    """Orchestrates the generation of a massive multimodal RCA training dataset. Each sample contains: - logs/*.txt → Synthetic log session (text) - metrics/*.csv → Time-series metrics (tabular) - dashboards/*.png → Grafana-style dashboard (image) - labels/*.json → RCA labels (structured)"""
 
     def __init__(self, output_dir=None, seed=42, dashboard_mode="compact"):
-        """
-        Args:
-            output_dir: Root output directory for the dataset
-            seed: Random seed for reproducibility
-            dashboard_mode: 'full' (multi-panel) or 'compact' (single-panel overlay)
-        """
+        """Args: output_dir: Root output directory for the dataset seed: Random seed for reproducibility dashboard_mode: 'full' (multi-panel) or 'compact' (single-panel overlay)"""
         if output_dir is None:
             output_dir = Path(__file__).parent.parent / "data" / "multimodal_dataset"
         self.output_dir = Path(output_dir)
         self.seed = seed
         self.dashboard_mode = dashboard_mode
 
-        # Sub-directories
         self.logs_dir = self.output_dir / "logs"
         self.metrics_dir = self.output_dir / "metrics"
         self.dashboards_dir = self.output_dir / "dashboards"
         self.labels_dir = self.output_dir / "labels"
 
-        # Ensure directories exist
         for d in [self.logs_dir, self.metrics_dir, self.dashboards_dir, self.labels_dir]:
             d.mkdir(parents=True, exist_ok=True)
 
-        # Generators
         self.metric_gen = MetricGenerator(seed=seed)
         self.log_gen = LogGenerator(seed=seed)
         self.dashboard_gen = DashboardGenerator(dpi=100)
 
-        # Load scenarios
         self.scenarios_config = load_scenarios()
 
-        # Metadata accumulator
         self.metadata_rows = []
 
     def _get_all_layers(self):
@@ -69,23 +48,10 @@ class DatasetBuilder:
 
     def _generate_single_sample(self, sample_id, layer_key, layer_config,
                                  scenario_config=None, base_time=None):
-        """
-        Generate a single multimodal sample (log + metrics + dashboard + label).
-
-        Args:
-            sample_id: Unique sample identifier string
-            layer_key: Layer key (e.g., 'cdn', 'firewall')
-            layer_config: Layer configuration dict
-            scenario_config: Scenario dict (None for normal)
-            base_time: Starting timestamp
-
-        Returns:
-            dict: Metadata row for this sample
-        """
+        """Generate a single multimodal sample (log + metrics + dashboard + label)."""
         is_anomaly = scenario_config is not None
         layer_name = layer_config.get("name", layer_key)
 
-        # 1) Generate Metrics
         metrics_df, meta = self.metric_gen.generate_sample(
             layer_config, scenario_config, base_time
         )
@@ -94,7 +60,6 @@ class DatasetBuilder:
 
         anomaly_start_idx = meta.get("anomaly_start_idx")
 
-        # 2) Generate Logs
         log_text = self.log_gen.generate_session_for_scenario(
             layer_key,
             scenario_config=scenario_config,
@@ -105,7 +70,6 @@ class DatasetBuilder:
         with open(log_path, "w", encoding="utf-8") as f:
             f.write(log_text)
 
-        # 3) Generate Dashboard Image
         scenario_name = scenario_config["name"] if scenario_config else None
         severity = scenario_config.get("severity") if scenario_config else None
 
@@ -134,7 +98,6 @@ class DatasetBuilder:
             print(f"   Dashboard generation failed for {sample_id}: {e}")
             dashboard_path = None
 
-        # 4) Generate Label
         label_data = {
             "sample_id": sample_id,
             "layer": layer_key,
@@ -149,7 +112,7 @@ class DatasetBuilder:
             "anomaly_start_idx": anomaly_start_idx,
             "num_log_lines": len(log_text.split("\n")),
             "num_metric_points": len(metrics_df),
-            "metrics": list(metrics_df.columns[1:]),  # Exclude timestamp
+            "metrics": list(metrics_df.columns[1:]),
             "timestamp_start": str(metrics_df["timestamp"].iloc[0]),
             "timestamp_end": str(metrics_df["timestamp"].iloc[-1]),
         }
@@ -158,7 +121,6 @@ class DatasetBuilder:
         with open(label_path, "w", encoding="utf-8") as f:
             json.dump(label_data, f, indent=2, ensure_ascii=False, default=str)
 
-        # 5) Metadata row
         row = {
             "sample_id": sample_id,
             "layer": layer_key,
@@ -178,17 +140,7 @@ class DatasetBuilder:
 
     def build_dataset(self, total_samples=100000, anomaly_ratio=0.50,
                       progress_interval=500):
-        """
-        Build the complete multimodal dataset.
-
-        Args:
-            total_samples: Total number of samples to generate
-            anomaly_ratio: Fraction of anomalous samples (0.0 - 1.0)
-            progress_interval: Print progress every N samples
-
-        Returns:
-            Path to metadata.csv
-        """
+        """Build the complete multimodal dataset."""
         print(f"\n{'='*70}")
         print(f"   MULTIMODAL RCA DATASET GENERATOR")
         print(f"{'='*70}")
@@ -207,12 +159,9 @@ class DatasetBuilder:
         n_anomaly = int(total_samples * anomaly_ratio)
         n_normal = total_samples - n_anomaly
 
-        # Calculate per-layer distribution
-        # Normal samples: evenly distributed across all layers
         normal_per_layer = n_normal // n_layers
         normal_remainder = n_normal % n_layers
 
-        # Anomaly samples: evenly distributed across all scenarios
         all_scenarios = []
         for lk in layer_keys:
             for sc in layers[lk].get("scenarios", []):
@@ -232,7 +181,6 @@ class DatasetBuilder:
         sample_counter = 0
         start_time = time.time()
 
-        # ---- Generate Normal Samples ----
         print(f"   Generating {n_normal:,} normal samples...")
         for li, layer_key in enumerate(layer_keys):
             layer_config = layers[layer_key]
@@ -242,7 +190,6 @@ class DatasetBuilder:
                 sample_counter += 1
                 sample_id = f"sample_{sample_counter:06d}"
 
-                # Vary the seed per sample
                 self.metric_gen.rng = np.random.default_rng(self.seed + sample_counter)
 
                 row = self._generate_single_sample(
@@ -259,7 +206,6 @@ class DatasetBuilder:
                           f"{sample_counter/total_samples*100:5.1f}% | "
                           f"{rate:.1f} samples/s | ETA: {eta:.0f}s")
 
-        # ---- Generate Anomaly Samples ----
         print(f"\n   Generating {n_anomaly:,} anomaly samples...")
         for si, (layer_key, scenario) in enumerate(all_scenarios):
             layer_config = layers[layer_key]
@@ -285,14 +231,12 @@ class DatasetBuilder:
                           f"{sample_counter/total_samples*100:5.1f}% | "
                           f"{rate:.1f} samples/s | ETA: {eta:.0f}s")
 
-        # ---- Save Metadata CSV ----
         metadata_path = self.output_dir / "metadata.csv"
         with open(metadata_path, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=self.metadata_rows[0].keys())
             writer.writeheader()
             writer.writerows(self.metadata_rows)
 
-        # ---- Summary ----
         elapsed = time.time() - start_time
         print(f"\n{'='*70}")
         print(f"   DATASET GENERATION COMPLETE")
@@ -303,7 +247,6 @@ class DatasetBuilder:
         print(f"  Metadata saved to:       {metadata_path}")
         print()
 
-        # Print distribution summary
         self._print_distribution_summary()
 
         return metadata_path
@@ -317,7 +260,6 @@ class DatasetBuilder:
         print(f"  {'Category':<30s} {'Count':>8s} {'%':>7s}")
         print(f"  {'─'*50}")
 
-        # Normal vs Anomaly
         normal_count = len(df[df["is_anomaly"] == 0])
         anomaly_count = len(df[df["is_anomaly"] == 1])
         total = len(df)
@@ -325,7 +267,6 @@ class DatasetBuilder:
         print(f"  {'Anomaly':<30s} {anomaly_count:>8,} {anomaly_count/total*100:>6.1f}%")
         print(f"  {'─'*50}")
 
-        # Per layer
         print(f"\n  Per-Layer Breakdown:")
         for layer in sorted(df["layer"].unique()):
             layer_df = df[df["layer"] == layer]
@@ -333,7 +274,6 @@ class DatasetBuilder:
             n_anom = len(layer_df[layer_df["is_anomaly"] == 1])
             print(f"  {layer:<25s} {n:>6,} total ({n_anom:>5,} anomaly)")
 
-        # Per scenario
         anomaly_df = df[df["is_anomaly"] == 1]
         if not anomaly_df.empty:
             print(f"\n  Per-Scenario Breakdown:")
@@ -345,15 +285,7 @@ class DatasetBuilder:
         print(f"  {'─'*50}\n")
 
     def build_small_test(self, samples_per_class=5):
-        """
-        Generate a very small test dataset to verify everything works.
-
-        Args:
-            samples_per_class: Samples per normal layer + per anomaly scenario
-
-        Returns:
-            Path to metadata.csv
-        """
+        """Generate a very small test dataset to verify everything works."""
         print(f"\n Generating SMALL TEST dataset ({samples_per_class} per class)...\n")
 
         layers = self._get_all_layers()
@@ -361,7 +293,6 @@ class DatasetBuilder:
         sample_counter = 0
 
         for layer_key, layer_config in layers.items():
-            # Normal samples
             for i in range(samples_per_class):
                 sample_counter += 1
                 sample_id = f"test_{sample_counter:05d}"
@@ -371,7 +302,6 @@ class DatasetBuilder:
                 )
                 self.metadata_rows.append(row)
 
-            # Anomaly samples
             for scenario in layer_config.get("scenarios", []):
                 for i in range(samples_per_class):
                     sample_counter += 1
@@ -382,7 +312,6 @@ class DatasetBuilder:
                     )
                     self.metadata_rows.append(row)
 
-        # Save metadata
         metadata_path = self.output_dir / "metadata.csv"
         with open(metadata_path, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=self.metadata_rows[0].keys())

@@ -1,6 +1,5 @@
 """Objective benchmark of the language-model layer against the scenario catalogue, with no human ratings.
 
-The prompt withholds the catalogue's root cause category and remediation, so both can be scored.
 Usage: python run_llm_benchmark.py model[,model...] [repeats]. Resumes from its checkpoint.
 """
 

@@ -1,0 +1,91 @@
+features,protocol,seed,f1
+time-only,random windows,0,1.0
+time-only,random windows,1,1.0
+time-only,random windows,2,1.0
+time-only,random windows,3,1.0
+time-only,random windows,4,1.0
+time-only,unseen cases,0,1.0
+time-only,unseen cases,1,1.0
+time-only,unseen cases,2,1.0
+time-only,unseen cases,3,1.0
+time-only,unseen cases,4,1.0
+"M, raw counters (no normalization)",random windows,0,0.9948006932409013
+"M, raw counters (no normalization)",random windows,1,0.9959560947429231
+"M, raw counters (no normalization)",random windows,2,0.9930555555555556
+"M, raw counters (no normalization)",random windows,3,0.9907514450867052
+"M, raw counters (no normalization)",random windows,4,0.9948006932409013
+"M, raw counters (no normalization)",unseen cases,0,0.9931740614334471
+"M, raw counters (no normalization)",unseen cases,1,0.9925756710451171
+"M, raw counters (no normalization)",unseen cases,2,0.9931818181818182
+"M, raw counters (no normalization)",unseen cases,3,0.9816676522767593
+"M, raw counters (no normalization)",unseen cases,4,0.9898869720404521
+M,random windows,0,0.9948006932409013
+M,random windows,1,0.9965357967667436
+M,random windows,2,0.9907621247113164
+M,random windows,3,0.9942129629629629
+M,random windows,4,0.9948066935949221
+M,unseen cases,0,0.9926178307779671
+M,unseen cases,1,0.9822349570200573
+M,unseen cases,2,0.9903900508762012
+M,unseen cases,3,0.9952885747938751
+M,unseen cases,4,0.9910873440285205
+L,random windows,0,0.6344015696533682
+L,random windows,1,0.6281967213114754
+L,random windows,2,0.6120218579234973
+L,random windows,3,0.6512243547319656
+L,random windows,4,0.6136363636363636
+L,unseen cases,0,0.5256887565152644
+L,unseen cases,1,0.5617647058823529
+L,unseen cases,2,0.5754231052244297
+L,unseen cases,3,0.5605590062111802
+L,unseen cases,4,0.45977011494252873
+T,random windows,0,0.8651551312649165
+T,random windows,1,0.873305833824396
+T,random windows,2,0.863905325443787
+T,random windows,3,0.8700296735905044
+T,random windows,4,0.8755162241887906
+T,unseen cases,0,0.9156486329261199
+T,unseen cases,1,0.8073510773130546
+T,unseen cases,2,0.8314465408805032
+T,unseen cases,3,0.8290488431876607
+T,unseen cases,4,0.8465945257797581
+M+L,random windows,0,0.9959560947429231
+M+L,random windows,1,0.9959607616849394
+M+L,random windows,2,0.994232987312572
+M+L,random windows,3,0.9942196531791907
+M+L,random windows,4,0.9953810623556582
+M+L,unseen cases,0,0.9931895573212258
+M+L,unseen cases,1,0.9740634005763689
+M+L,unseen cases,2,0.9920724801812004
+M+L,unseen cases,3,0.9947089947089947
+M+L,unseen cases,4,0.9898749255509232
+M+T,random windows,0,0.9953757225433526
+M+T,random windows,1,0.9959607616849394
+M+T,random windows,2,0.9924898902368573
+M+T,random windows,3,0.9947946790052054
+M+T,random windows,4,0.9959607616849394
+M+T,unseen cases,0,0.9931818181818182
+M+T,unseen cases,1,0.9769850402761795
+M+T,unseen cases,2,0.9915206331260599
+M+T,unseen cases,3,0.9952885747938751
+M+T,unseen cases,4,0.9916864608076009
+L+T,random windows,0,0.8571428571428571
+L+T,random windows,1,0.8538647342995169
+L+T,random windows,2,0.8660170523751523
+L+T,random windows,3,0.8552311435523114
+L+T,random windows,4,0.8555825242718447
+L+T,unseen cases,0,0.8902147971360382
+L+T,unseen cases,1,0.7637075718015666
+L+T,unseen cases,2,0.8144853875476493
+L+T,unseen cases,3,0.8058124174372523
+L+T,unseen cases,4,0.8406169665809768
+M+L+T,random windows,0,0.9959560947429231
+M+L+T,random windows,1,0.9959607616849394
+M+L+T,random windows,2,0.992507204610951
+M+L+T,random windows,3,0.9942196531791907
+M+L+T,random windows,4,0.9953863898500577
+M+L+T,unseen cases,0,0.9931895573212258
+M+L+T,unseen cases,1,0.9692753623188406
+M+L+T,unseen cases,2,0.992090395480226
+M+L+T,unseen cases,3,0.9952941176470588
+M+L+T,unseen cases,4,0.994061757719715

@@ -22,7 +22,6 @@ assert list(c["sample_ids"]) == ids
 Xc = c["X_metrics"].values
 print("log block unchanged by the loader noise:", np.allclose(c["X_logs"].values, Xl), flush=True)
 
-# The 1-D CNN of the series control, imported late because that module runs its experiment at import time.
 import torch  # noqa: E402
 from torch import nn  # noqa: E402
 

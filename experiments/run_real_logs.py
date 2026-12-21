@@ -113,7 +113,7 @@ def evaluate(name, X, y, mode, rows):
         f, pr, re_, ap = [], [], [], []
         for tr, te in folds:
             if len(tr) > 200000 and model_name in ("KNN (k=5)", "Gradient Boosting", "MLP"):
-                tr = np.random.default_rng(0).choice(tr, 200000, replace=False)  # tractability on HDFS
+                tr = np.random.default_rng(0).choice(tr, 200000, replace=False)
             pw = (y[tr] == 0).sum() / max(1, (y[tr] == 1).sum())
             m = models(pw)[model_name].fit(X[tr], y[tr])
             p = m.predict_proba(X[te])[:, 1]

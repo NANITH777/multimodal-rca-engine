@@ -1,22 +1,14 @@
-"""
-Dashboard Generator Module for the Multimodal RCA Engine.
-Generates Grafana-style dark-themed monitoring dashboard images from metric data.
-Each dashboard shows multiple metric panels for a given infrastructure layer.
-"""
+"""Renders monitoring dashboards (PNG) from the generated metric series."""
 
 import numpy as np
 import matplotlib
-matplotlib.use('Agg')  # Non-interactive backend for server-side rendering
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 from matplotlib.patches import FancyBboxPatch
 from pathlib import Path
 from datetime import datetime
 
-
-# ============================================
-# Grafana Dark Theme Configuration
-# ============================================
 
 GRAFANA_COLORS = {
     "bg": "#0b0e11",
@@ -55,17 +47,10 @@ SEVERITY_COLORS = {
 
 
 class DashboardGenerator:
-    """
-    Generates monitoring dashboard images in Grafana dark-theme style.
-    Creates multi-panel time-series visualizations from metric DataFrames.
-    """
+    """Generates monitoring dashboard images in Grafana dark-theme style. Creates multi-panel time-series visualizations from metric DataFrames."""
 
     def __init__(self, figsize=(14, 8), dpi=100):
-        """
-        Args:
-            figsize: Figure size in inches (width, height)
-            dpi: Resolution (dots per inch) — 100 for speed, 150 for quality
-        """
+        """Args: figsize: Figure size in inches (width, height) dpi: Resolution (dots per inch) — 100 for speed, 150 for quality"""
         self.figsize = figsize
         self.dpi = dpi
         self._setup_matplotlib_style()
@@ -122,25 +107,10 @@ class DashboardGenerator:
     def generate_dashboard(self, metrics_df, layer_name, scenario_name=None,
                            is_anomaly=False, anomaly_start_idx=None, severity=None,
                            output_path=None):
-        """
-        Generate a complete dashboard image from metric data.
-
-        Args:
-            metrics_df: pd.DataFrame with timestamp column + metric columns
-            layer_name: Name of the infrastructure layer
-            scenario_name: Name of the anomaly scenario (for title)
-            is_anomaly: Whether this is an anomalous sample
-            anomaly_start_idx: Index where anomaly starts
-            severity: Severity level
-            output_path: Where to save the image (None = return fig)
-
-        Returns:
-            Path to saved image, or matplotlib figure
-        """
+        """Generate a complete dashboard image from metric data."""
         metric_cols = [c for c in metrics_df.columns if c != 'timestamp']
         n_metrics = len(metric_cols)
 
-        # Determine grid layout
         if n_metrics <= 2:
             nrows, ncols = 1, 2
         elif n_metrics <= 4:
@@ -158,7 +128,6 @@ class DashboardGenerator:
         elif nrows == 1 or ncols == 1:
             axes = axes.reshape(nrows, ncols)
 
-        # Dashboard title
         status_indicator = "" if is_anomaly else ""
         title = f"  {layer_name}"
         if scenario_name:
@@ -169,7 +138,6 @@ class DashboardGenerator:
         fig.suptitle(title, fontsize=13, fontweight='bold',
                      color=GRAFANA_COLORS["text"], x=0.02, ha='left', y=0.98)
 
-        # Status bar
         status_text = "ANOMALY DETECTED" if is_anomaly else "NORMAL"
         status_color = SEVERITY_COLORS.get(severity, GRAFANA_COLORS["green"]) if is_anomaly else GRAFANA_COLORS["green"]
         fig.text(0.98, 0.98, status_text, fontsize=10, fontweight='bold',
@@ -187,13 +155,10 @@ class DashboardGenerator:
 
             values = metrics_df[metric].values
 
-            # Main line
             ax.plot(timestamps, values, color=color, linewidth=1.2, alpha=0.9)
 
-            # Fill under curve
             ax.fill_between(timestamps, values, alpha=0.08, color=color)
 
-            # Panel title
             formatted_name = self._format_metric_name(metric)
             current_val = values[-1]
             ax.set_title(f"{formatted_name}   {current_val:.1f}",
@@ -201,20 +166,16 @@ class DashboardGenerator:
                         color=GRAFANA_COLORS["text"],
                         loc='left', pad=6)
 
-            # Anomaly region
             if is_anomaly:
                 self._add_anomaly_region(ax, timestamps, anomaly_start_idx, severity)
 
-            # Grid and styling
             ax.grid(True, alpha=0.15, linestyle='-')
             ax.tick_params(axis='x', labelsize=7, rotation=30)
             ax.tick_params(axis='y', labelsize=7)
             self._draw_panel_border(ax)
 
-            # X-axis formatting
             ax.xaxis.set_major_formatter(mdates.DateFormatter('%H:%M'))
 
-        # Hide unused panels
         for idx in range(n_metrics, nrows * ncols):
             row = idx // ncols
             col = idx % ncols
@@ -236,13 +197,7 @@ class DashboardGenerator:
     def generate_compact_dashboard(self, metrics_df, layer_name, scenario_name=None,
                                     is_anomaly=False, anomaly_start_idx=None, severity=None,
                                     output_path=None):
-        """
-        Generate a compact, single-panel overlay dashboard (for smaller file sizes).
-        Overlays all metrics on a single chart with a legend.
-
-        Args: Same as generate_dashboard
-        Returns: Path to saved image, or matplotlib figure
-        """
+        """Generate a compact, single-panel overlay dashboard (for smaller file sizes). Overlays all metrics on a single chart with a legend."""
         metric_cols = [c for c in metrics_df.columns if c != 'timestamp']
 
         fig, ax = plt.subplots(1, 1, figsize=(10, 4))
@@ -250,7 +205,6 @@ class DashboardGenerator:
 
         timestamps = metrics_df['timestamp'].values
 
-        # Normalize all metrics to [0, 1] for overlay
         for idx, metric in enumerate(metric_cols):
             values = metrics_df[metric].values.astype(float)
             v_min, v_max = np.nanmin(values), np.nanmax(values)
@@ -263,17 +217,14 @@ class DashboardGenerator:
             formatted = self._format_metric_name(metric)
             ax.plot(timestamps, norm_values, color=color, linewidth=1.0, alpha=0.85, label=formatted)
 
-        # Anomaly region
         if is_anomaly and anomaly_start_idx is not None:
             self._add_anomaly_region(ax, timestamps, anomaly_start_idx, severity)
 
-        # Title
         title = f"{layer_name}"
         if scenario_name:
             title += f" — {scenario_name}"
         ax.set_title(title, fontsize=11, fontweight='bold', color=GRAFANA_COLORS["text"], loc='left')
 
-        # Status
         status_color = SEVERITY_COLORS.get(severity, GRAFANA_COLORS["green"]) if is_anomaly else GRAFANA_COLORS["green"]
         status_text = f"ANOMALY [{severity.upper()}]" if is_anomaly and severity else "NORMAL"
         ax.text(0.99, 0.95, status_text, transform=ax.transAxes,

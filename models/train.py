@@ -1,5 +1,4 @@
-"""
-Training Pipeline — Train and evaluate all RCA models.
+"""Trains and evaluates the detector and classifiers on the generated dataset.
 
 Usage:
     python models/train.py
@@ -22,57 +21,31 @@ from models.rca_models import AnomalyDetector, RCAClassifier, RemediationEngine
 
 
 def train_full_pipeline(max_samples=None, model_type="random_forest", save_results=True):
-    """
-    Run the complete training and evaluation pipeline.
-
-    Steps:
-        1. Load multimodal dataset
-        2. Extract features from all modalities
-        3. Split into train/val/test
-        4. Train Anomaly Detector
-        5. Train RCA multi-class classifiers
-        6. Evaluate all models
-        7. Demo remediation engine
-        8. Save results
-    """
+    """Run the complete training and evaluation pipeline."""
     print("\n" + "=" * 70)
     print("  MULTIMODAL RCA ENGINE — TRAINING PIPELINE")
     print("=" * 70)
     total_start = time.time()
 
-    # ──────────────────────────────────────────
-    # Step 1: Load Dataset
-    # ──────────────────────────────────────────
     print("\n[1/7] Loading dataset...")
     loader = MultimodalDataLoader()
     loader.load_metadata()
 
-    # ──────────────────────────────────────────
-    # Step 2: Extract Features
-    # ──────────────────────────────────────────
     print("\n[2/7] Extracting features from all modalities...")
     data = loader.build_feature_matrix(max_samples=max_samples, include_tfidf=True)
 
-    # ──────────────────────────────────────────
-    # Step 3: Split Data
-    # ──────────────────────────────────────────
     print("\n[3/7] Splitting data (70% train / 10% val / 20% test)...")
     splits = loader.split_data(data, test_size=0.2, val_size=0.1)
 
-    # ──────────────────────────────────────────
-    # Step 4: Train Anomaly Detector
-    # ──────────────────────────────────────────
     print("\n[4/7] Training Anomaly Detector...")
     detector = AnomalyDetector(model_type=model_type)
     detector.train(splits["train"], splits["val"], use_tfidf=True)
 
-    # Final test evaluation
     print("\n" + "-" * 60)
     print("  FINAL TEST EVALUATION — Anomaly Detection")
     print("-" * 60)
     anomaly_results = detector.evaluate(splits["test"], "TEST", use_tfidf=True)
 
-    # Feature importance (dense features only)
     metric_names = list(data["X_metrics"].columns) + list(data["X_logs"].columns)
     tfidf_names = [f"tfidf_{i}" for i in range(300)]
     all_names = metric_names + tfidf_names
@@ -84,41 +57,31 @@ def train_full_pipeline(max_samples=None, model_type="random_forest", save_resul
             bar = "█" * int(row["importance"] * 100)
             print(f"  {row['feature']:<35s} {row['importance']:.4f} {bar}")
 
-    # ──────────────────────────────────────────
-    # Step 5: Train RCA Classifiers
-    # ──────────────────────────────────────────
     print("\n[5/7] Training RCA Classifiers...")
     rca = RCAClassifier(model_type=model_type)
     rca.train(splits["train"], splits["val"],
               targets=["root_cause", "severity", "layer", "scenario"])
 
-    # Final test evaluation for RCA
     print("\n" + "-" * 60)
     print("  FINAL TEST EVALUATION — RCA Classification")
     print("-" * 60)
     rca_results = rca.evaluate_all(splits["test"], "TEST")
 
-    # ──────────────────────────────────────────
-    # Step 6: Remediation Engine Demo
-    # ──────────────────────────────────────────
     print("\n[6/7] Remediation Engine Demo...")
     remediation = RemediationEngine()
 
     if "scenario" in rca.models and "y_scenario" in loader.label_encoders:
         le_scenario = loader.label_encoders["y_scenario"]
 
-        # Get predictions on test anomalies
         test_anomaly_mask = splits["test"]["y_anomaly"] == 1
         X_test_anom = np.hstack([
             splits["test"]["X_metrics"].values[test_anomaly_mask],
             splits["test"]["X_logs"].values[test_anomaly_mask]
         ])
 
-        # Predict scenarios
         pred_scenarios = rca.models["scenario"].predict(X_test_anom)
         pred_scenario_ids = le_scenario.inverse_transform(pred_scenarios)
 
-        # Show 5 example remediations
         print(f"\n  Example Remediation Predictions (5 samples):")
         print(f"  {'─'*60}")
         for i in range(min(5, len(pred_scenario_ids))):
@@ -134,9 +97,6 @@ def train_full_pipeline(max_samples=None, model_type="random_forest", save_resul
             for action in rem.get("actions", []):
                 print(f"      -> {action}")
 
-    # ──────────────────────────────────────────
-    # Step 7: Save Results
-    # ──────────────────────────────────────────
     if save_results:
         print("\n[7/7] Saving results...")
         results_dir = Path(__file__).parent.parent / "results"
@@ -155,9 +115,6 @@ def train_full_pipeline(max_samples=None, model_type="random_forest", save_resul
             json.dump(all_results, f, indent=2, default=str)
         print(f"  Saved to: {results_path}")
 
-    # ──────────────────────────────────────────
-    # Summary
-    # ──────────────────────────────────────────
     total_time = time.time() - total_start
     print(f"\n{'='*70}")
     print(f"  TRAINING COMPLETE")
@@ -199,7 +156,6 @@ def compare_models(max_samples=None):
         result = train_full_pipeline(max_samples=max_samples, model_type=mt, save_results=False)
         all_results[mt] = result["results"] if result.get("results") else result
 
-    # Comparison table
     print(f"\n\n{'='*70}")
     print(f"  MODEL COMPARISON")
     print(f"{'='*70}")
@@ -213,7 +169,6 @@ def compare_models(max_samples=None):
     return all_results
 
 
-# Import check for XGBoost
 try:
     from xgboost import XGBClassifier
     HAS_XGBOOST = True

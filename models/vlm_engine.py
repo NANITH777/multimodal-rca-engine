@@ -1,12 +1,4 @@
-"""
-VLM Engine Module for the Multimodal RCA Engine.
-Provides a unified dual-engine interface (local Ollama/LLaVA + cloud Gemini Vision)
-for direct visual analysis of Dashboard PNG images.
-
-This implements the "VLM integration" future-work item: pixel-level anomaly
-detection from Grafana-style dashboard screenshots, run alongside the
-existing metric + log detection pipeline, mirroring the dual-engine pattern
-already used for text (models/gemini_explainer.py, src/llm_engine.py).
+"""Queries a vision-language model (Gemini or a local Ollama model) about a dashboard image.
 
 Usage:
     from models.vlm_engine import VLMEngine
@@ -83,7 +75,6 @@ def _extract_json(text: str) -> dict:
     except Exception:
         pass
 
-    # Keyword fallback, mirrors src/llm_engine.py OllamaClient._extract_json
     upper = text.upper()
     result = {}
     if "ANOMALY" in upper:
@@ -187,9 +178,6 @@ class VLMEngine:
         else:
             raise ValueError(f"Unknown VLM backend: {self.backend}")
 
-        # Set once a quota error persists across retries, so subsequent calls in the
-        # same loop fail immediately instead of each burning up to max_retries*wait
-        # seconds (a free-tier daily/project quota does not reset within a run).
         self.quota_exhausted = False
 
     def set_backend(self, backend_name):
@@ -203,17 +191,7 @@ class VLMEngine:
         print(f" Switched VLM backend to {self.backend.upper()}")
 
     def analyze_dashboard(self, image_path, prompt=None):
-        """
-        Run pixel-level anomaly analysis on a dashboard PNG.
-
-        Returns a dict with visual_status, visual_confidence, visual_pattern,
-        visual_explanation (plus 'latency_seconds' and 'backend' for benchmarking),
-        with rate-limit-aware retry on the Gemini backend. Once a quota error is seen
-        twice in a row, further calls on this engine instance fail fast (no API call,
-        no wait) instead of retrying — a free-tier daily/project quota will not reset
-        mid-run, so retrying every remaining sample would just waste
-        max_retries * wait seconds each for a guaranteed failure.
-        """
+        """Run pixel-level anomaly analysis on a dashboard PNG."""
         start = time.time()
 
         if self.quota_exhausted:
@@ -251,7 +229,6 @@ class VLMEngine:
         result["latency_seconds"] = round(time.time() - start, 3)
         result["backend"] = self.backend
 
-        # Stay under the Gemini free-tier rate limit on successive calls
         if self.backend == "gemini" and "error" not in result:
             time.sleep(13)
 
